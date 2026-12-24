@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pray to the Lottery God</title>
+<meta name="claude:search" content="A one-button lottery prayer shrine. Press Pray to set off lightning, spinning golden rays, lottery balls and a coin explosion around the prayer message. A playful good-luck animation page.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#1a0638;--deep:#07010f;--gold:#ffc53d;--hot:#ff2e63;--jade:#2ee6a6;--white:#fff8e7;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 45%,var(--sky),var(--deep) 75%);color:var(--white);font-family:Bungee,Impact,sans-serif;text-align:center;overflow:hidden}
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:24px}
+#rays{position:fixed;top:50%;left:50%;width:250vmax;height:250vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffc53d33 0 6deg,transparent 6deg 18deg);opacity:.25;animation:spin 40s linear infinite}
+.on #rays{opacity:1;animation-duration:8s}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+h1{font:400 clamp(2rem,10vw,4.5rem)/1.15 "Bungee Shade",Bungee,sans-serif;color:var(--gold);max-width:14ch;text-shadow:0 0 30px #ffc53d88}
+.on h1{animation:slam .7s cubic-bezier(.2,1.6,.4,1) both,glow 1.2s .7s infinite alternate}
+button{font:400 2rem Bungee,Impact,sans-serif;color:var(--white);background:var(--hot);border:5px solid var(--gold);border-radius:50%;width:190px;height:190px;cursor:pointer;box-shadow:0 12px 0 #8a0f31,0 0 50px var(--hot);animation:pulse 1.4s infinite}
+button:active{translate:0 10px;box-shadow:0 2px 0 #8a0f31,0 0 80px var(--gold)}
+button:focus-visible{outline:4px solid var(--jade);outline-offset:8px}
+.on button{width:auto;height:auto;border-radius:40px;padding:14px 26px;font-size:1.1rem}
+.shake{animation:shake .5s}
+#flash{position:fixed;inset:0;background:#fff;z-index:3;opacity:0;pointer-events:none}
+.go{animation:flash .6s}
+@keyframes spin{to{rotate:1turn}}
+@keyframes pulse{50%{scale:1.08}}
+@keyframes slam{from{scale:5;opacity:0;rotate:-12deg}}
+@keyframes glow{to{text-shadow:0 0 20px var(--hot),0 0 60px var(--gold);scale:1.04}}
+@keyframes shake{20%,60%{translate:-14px 8px}40%,80%{translate:14px -8px}}
+@keyframes flash{0%,30%{opacity:.85}15%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="rays"></div>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<main>
+<h1 id="t" aria-live="polite">Lottery God, hear me</h1>
+<button id="b">Pray</button>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),t=document.getElementById('t'),b=document.getElementById('b'),f=document.getElementById('flash');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let p=[],bolt=0;
+function size(){c.width=innerWidth;c.height=innerHeight}
+addEventListener('resize',size);size();
+function burst(){
+  for(let i=0;i<170;i++){
+    const a=Math.random()*7,s=4+Math.random()*13,ball=i%5==0;
+    p.push({x:c.width/2,y:c.height/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:ball?18:5+Math.random()*8,ball,n:1+Math.random()*69|0,a:Math.random()*7,col:['#ffc53d','#ff2e63','#2ee6a6','#fff8e7'][i%4]});
+  }
+}
+function lightning(){
+  let lx=Math.random()*c.width,y=0;
+  x.beginPath();x.moveTo(lx,0);
+  while(y<c.height){y+=30;lx+=Math.random()*60-30;x.lineTo(lx,y)}
+  x.strokeStyle='#fff8e7';x.lineWidth=3;x.shadowColor='#ffc53d';x.shadowBlur=25;x.stroke();x.shadowBlur=0;
+}
+function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  if(bolt>0){bolt--;if(bolt%3==0){lightning();lightning()}}
+  p=p.filter(o=>o.y<c.height+40);
+  for(const o of p){
+    o.vy+=.25;o.vx*=.99;o.x+=o.vx;o.y+=o.vy;o.a+=.15;
+    x.beginPath();
+    x.ellipse(o.x,o.y,o.ball?o.r:o.r*Math.abs(Math.cos(o.a))+1,o.r,0,0,7);
+    x.fillStyle=o.ball?o.col:'#ffc53d';x.fill();
+    if(o.ball){
+      x.beginPath();x.arc(o.x,o.y,11,0,7);x.fillStyle='#fff';x.fill();
+      x.fillStyle='#07010f';x.font='bold 13px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(o.n,o.x,o.y);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+b.onclick=()=>{
+  t.textContent='I prayed to the lottery god to win the lottery';
+  b.textContent='Pray harder';
+  document.body.classList.remove('on','shake');f.classList.remove('go');
+  void document.body.offsetWidth;
+  document.body.classList.add('on');
+  if(calm)return;
+  document.body.classList.add('shake');f.classList.add('go');
+  bolt=30;burst();setTimeout(burst,450);setTimeout(burst,900);
+  navigator.vibrate&&navigator.vibrate([100,50,200]);
+};
+</script>
+</body>
+</html>
